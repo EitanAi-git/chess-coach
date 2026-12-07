@@ -127,9 +127,7 @@ button.primary{background:var(--accent);color:#fff;font-weight:700}
 .switch span::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
 .switch input:checked+span{background:var(--accent)}.switch input:checked+span::after{transform:translateX(16px)}
 .engset{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px;align-items:center}
-.engset .oprow{display:flex;align-items:center;gap:8px;order:3;width:100%}
-.engset .oprow input{flex:1;max-width:220px;accent-color:var(--accent)}
-.engset .oprow span{min-width:38px;color:var(--muted)}
+
 .englines{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .englines:empty{display:none}
 .eline{display:flex;gap:8px;align-items:flex-start;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1.35}
@@ -270,7 +268,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
             </div>
             <div id="sfsettings" class="engset" hidden>
               <label>Lines <select id="sflines"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
-              <label class="oprow">Other arrows <input type="range" id="sfop" min="0" max="100" step="5" value="60"><span id="sfopv">60%</span></label>
               <label>Depth <select id="sfdepth"><option value="12">12 (fast)</option><option value="16">16</option><option value="18" selected>18</option><option value="20">20</option><option value="24">24 (slow)</option><option value="0">∞ (keeps thinking)</option></select></label>
             </div>
             <div id="sfout" class="englines"></div>
@@ -286,8 +283,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v39 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=39"></script>
+<footer>Chess Coach v40 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=40"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
