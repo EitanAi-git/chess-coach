@@ -1,7 +1,7 @@
 // Chess Coach service worker: makes the app installable and usable offline.
 // Engine, pieces and icons are cached for good (they're big and rarely change);
 // the page and app code are fetched fresh when online so updates show up.
-const CACHE = "chess-coach-v36";          // page + app code: replaced on every update
+const CACHE = "chess-coach-v37";          // page + app code: replaced on every update
 const STATIC_CACHE = "chess-coach-static-1"; // engine, pieces, icons: kept across updates (no 33 MB re-download)
 const STATIC = [
   "engine/explanation-engine.js", "engine/explanation-engine.wasm", "engine/coach.bzp", "engine/stockfish-19-lite.js", "engine/stockfish-19-lite.wasm",
