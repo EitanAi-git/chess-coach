@@ -48,7 +48,8 @@ main{max-width:1180px;margin:0 auto;padding:12px}
 .sq.l{background:var(--light)}.sq.d{background:var(--dark)}
 .board .sq:nth-child(1){border-top-left-radius:4px}.board .sq:nth-child(8){border-top-right-radius:4px}
 .board .sq:nth-child(57){border-bottom-left-radius:4px}.board .sq:nth-child(64){border-bottom-right-radius:4px}
-.sq.hasbadge{z-index:3}
+.board .badges{position:absolute;inset:0;pointer-events:none;z-index:3}
+.board .bslot{position:absolute;width:12.5%;height:12.5%;container-type:size}
 .sq.check{background-image:radial-gradient(ellipse at center,#ff0000 0%,#e70000 25%,rgba(169,0,0,0) 89%,rgba(158,0,0,0) 100%)}
 .badge.result{font-size:clamp(11px,26cqmin,15px)}
 .badge.result.mated{background:#d93a2b}
@@ -220,7 +221,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v18 · Personal use only · Chess.com Explanation Engine</footer>
+<footer>Chess Coach v20 · Personal use only · Chess.com Explanation Engine</footer>
 <script src="app.js"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
