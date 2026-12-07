@@ -1,7 +1,8 @@
 // Chess Coach service worker: makes the app installable and usable offline.
 // Engine, pieces and icons are cached for good (they're big and rarely change);
 // the page and app code are fetched fresh when online so updates show up.
-const CACHE = "chess-coach-v21";
+const CACHE = "chess-coach-v22";          // page + app code: replaced on every update
+const STATIC_CACHE = "chess-coach-static-1"; // engine, pieces, icons: kept across updates (no 33 MB re-download)
 const STATIC = [
   "engine/explanation-engine.js", "engine/explanation-engine.wasm", "engine/coach.bzp",
   ...["w", "b"].flatMap((c) => ["k", "q", "r", "b", "n", "p"].map((t) => `pieces/${c}${t}.webp`)),
@@ -11,10 +12,18 @@ const STATIC = [
 const SHELL = ["./", "index.html", "app.js"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([...SHELL, ...STATIC].map((u) => new Request(u, { credentials: "same-origin" })))).then(() => self.skipWaiting()));
+  const req = (u) => new Request(u, { credentials: "same-origin" });
+  e.waitUntil(Promise.all([
+    caches.open(CACHE).then((c) => c.addAll(SHELL.map(req))),
+    caches.open(STATIC_CACHE).then(async (c) => {
+      const missing = [];
+      for (const u of STATIC) if (!(await c.match(u, { ignoreSearch: true }))) missing.push(req(u));
+      if (missing.length) await c.addAll(missing);
+    }),
+  ]).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("chess-coach-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("chess-coach-") && k !== CACHE && k !== STATIC_CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
@@ -24,7 +33,7 @@ self.addEventListener("fetch", (e) => {
   if (isStatic) {
     // cache first
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((r) => {
-      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+      if (r.ok) { const copy = r.clone(); caches.open(STATIC_CACHE).then((c) => c.put(e.request, copy)); }
       return r;
     })));
   } else {
