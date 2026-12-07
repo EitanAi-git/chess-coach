@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1e1b">
+<meta name="robots" content="noindex, nofollow">
+<title>Chess Coach</title>
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" type="image/png" sizes="192x192" href="app-icons/icon-192.png">
+<link rel="apple-touch-icon" href="app-icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chess Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" as="image" href="pieces/wk.webp">
+<link rel="preload" as="image" href="pieces/wq.webp">
+<link rel="preload" as="image" href="pieces/wr.webp">
+<link rel="preload" as="image" href="pieces/wb.webp">
+<link rel="preload" as="image" href="pieces/wn.webp">
+<link rel="preload" as="image" href="pieces/wp.webp">
+<link rel="preload" as="image" href="pieces/bk.webp">
+<link rel="preload" as="image" href="pieces/bq.webp">
+<link rel="preload" as="image" href="pieces/br.webp">
+<link rel="preload" as="image" href="pieces/bb.webp">
+<link rel="preload" as="image" href="pieces/bn.webp">
+<link rel="preload" as="image" href="pieces/bp.webp">
+<style>
+:root{--bg:#1f1e1b;--panel:#2a2926;--panel2:#3a3833;--text:#e8e6e1;--muted:#9a978f;--light:#ebecd0;--dark:#739552;--accent:#81b64c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.busy .board{cursor:progress}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #000;position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:17px;margin:0;margin-right:auto}
+.tabs{display:flex;gap:4px;background:var(--panel);border-radius:8px;padding:3px}
+.tabs button{background:none;padding:6px 14px;border-radius:6px;color:var(--muted);font-weight:600}
+.tabs button.on{background:var(--panel2);color:var(--text)}
+#status{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));background:#000c;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:20;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#err{background:#5a1f1a;color:#ffd9d3;padding:10px 14px;margin:10px 14px 0;border-radius:8px}
+main{max-width:1180px;margin:0 auto;padding:12px}
+.layout{display:grid;gap:14px}
+@media (min-width:900px){.layout{grid-template-columns:minmax(0,600px) minmax(320px,1fr);align-items:start}}
+.boardcol{display:flex;flex-direction:column;gap:8px}
+.boardwrap{display:flex;gap:6px}
+.board{flex:1;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:4px;overflow:visible;user-select:none;touch-action:none;width:100%;max-width:min(600px,calc(100vh - 170px))}
+@media (max-width:899px){.board{max-width:none}}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;container-type:size}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.board .sq:nth-child(1){border-top-left-radius:4px}.board .sq:nth-child(8){border-top-right-radius:4px}
+.board .sq:nth-child(57){border-bottom-left-radius:4px}.board .sq:nth-child(64){border-bottom-right-radius:4px}
+.sq.hasbadge{z-index:3}
+.sq.check{background-image:radial-gradient(ellipse at center,#ff0000 0%,#e70000 25%,rgba(169,0,0,0) 89%,rgba(158,0,0,0) 100%)}
+.badge.result{font-size:clamp(11px,26cqmin,15px)}
+.badge.result.mated{background:#d93a2b}
+.badge.result.winner{background:#81b64c}
+.badge.result.draw{background:#8b8987}
+.sq.hl::before,.sq.bst::before,.sq.sel::before{content:"";position:absolute;inset:0}
+.sq.hl::before{background:rgba(255,255,51,.45)}.sq.bst::before{background:rgba(76,175,80,.6)}.sq.sel::before{background:rgba(20,85,30,.5)}
+.pc{position:relative;will-change:transform;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.18)}
+.cap{position:absolute;inset:4%;border-radius:50%;border:6px solid rgba(0,0,0,.18)}
+.coord{position:absolute;font-size:max(9px,16cqmin);font-weight:700;pointer-events:none}
+.coord.f{right:3px;bottom:1px}.coord.r{left:3px;top:1px}
+.sq.l .coord{color:var(--dark)}.sq.d .coord{color:var(--light)}
+.badge{position:absolute;top:-4px;right:-4px;width:clamp(16px,38cqmin,24px);height:clamp(16px,38cqmin,24px);border-radius:50%;font-size:clamp(9px,20cqmin,12px);font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5);z-index:2}
+.evalbar{width:18px;background:#403d39;border-radius:3px;position:relative;overflow:hidden;flex:none}
+.evalbar .w{position:absolute;left:0;right:0;bottom:0;background:#f0f0f0;transition:height .25s}
+.evalbar .num{position:absolute;left:0;right:0;font-size:9px;text-align:center;font-weight:700}
+button,select{background:var(--panel2);color:var(--text);border:0;border-radius:8px;padding:9px 14px;font-size:15px;font-family:inherit}
+button{cursor:pointer}button:active{filter:brightness(1.2)}
+button.primary{background:var(--accent);color:#fff;font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.center{justify-content:center}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border-radius:10px;padding:12px 14px}
+.coach .who{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.coach.mine{border-left:4px solid var(--accent)}.coach.theirs{border-left:4px solid #6d6a63}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.head .mv{font-weight:700;font-size:16px}
+.head .ev{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.say{font-size:15.5px}
+.bestline{margin-top:8px;padding-top:8px;border-top:1px solid #3c3a36;color:#cfe8c9}.bestline b{color:#8bd17c}
+.muted{color:var(--muted)}
+.turn{text-align:center;color:var(--muted);font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px 2px 3px;font-size:12.5px;font-weight:700;color:#fff}
+.tag i{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);font-size:10px}
+.pmoves{font-size:14px;color:var(--muted);line-height:1.7}.pmoves b{color:var(--text);font-weight:600}
+.moves{max-height:300px;overflow:auto;display:grid;grid-template-columns:34px 1fr 1fr;gap:2px 6px;align-content:start}
+.moves .n{color:var(--muted);text-align:right;padding:3px 0}
+.moves .m{padding:3px 6px;border-radius:5px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.moves .m.cur{background:#4b4843}
+.dot2{width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.summary h2{font-size:15px;margin:0 0 6px}.summary p{margin:4px 0}.summary ul{margin:6px 0;padding-left:20px}
+.tallies{display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;margin-top:8px;font-size:14px;align-items:center}
+.tallies .h{color:var(--muted);font-size:11px;text-transform:uppercase}.tallies .c{text-align:center;font-variant-numeric:tabular-nums}
+input[type=number]{background:#151412;color:var(--text);border:1px solid #3c3a36;border-radius:8px;padding:8px;font:15px system-ui,sans-serif}
+.stats{display:flex;flex-direction:column}
+.srow{display:grid;grid-template-columns:1fr 70px 44px 70px;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #34322e}
+.srow>span:nth-child(n+2){text-align:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.srow>span:first-child{font-weight:700}
+.srow.names{border:0;padding-bottom:0}.srow.names>span{font-size:11px!important;font-weight:600!important;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.srow.cat{border:0;padding:5px 0}.srow.cat>span:nth-child(2),.srow.cat>span:nth-child(4){font-size:22px}
+.srow.big .box{border-radius:6px;padding:6px 0;font-size:20px}
+.box.w{background:#f0f0f0;color:#222}.box.b{background:#45423d;color:#fff}
+.dot2.lg{width:28px;height:28px;font-size:13px}
+.expand{background:none;color:var(--muted);margin:4px auto 6px;display:block;padding:6px 18px;line-height:0}
+.expand svg{width:26px;height:26px;fill:currentColor}
+.expand:hover{color:var(--text)}
+.adv{margin-top:10px;font-weight:700;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.coachsum{margin-top:10px;padding-top:6px;border-top:1px solid #34322e}.coachsum p{margin:6px 0}
+textarea,input[type=text]{width:100%;background:#151412;color:var(--text);border:1px solid #3c3a36;border-radius:8px;padding:10px;font:14px/1.4 ui-monospace,Consolas,monospace}
+textarea{min-height:160px;resize:vertical}
+label{font-size:13px;color:var(--muted)}
+.progress{height:8px;background:#3c3a36;border-radius:99px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
+#promo{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:30}
+#promo .box{background:var(--panel);padding:14px;border-radius:12px;display:flex;gap:8px}
+#promo button{width:64px;height:64px;padding:4px;background:var(--light)}
+.ico{width:18px;height:18px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;vertical-align:middle}
+.ico.img{border-radius:0;background:none!important;object-fit:contain}
+.ico.lg{width:30px;height:30px;font-size:14px;margin:0 auto}
+.ico.intag{width:20px;height:20px;background-color:rgba(0,0,0,.25)}
+.ico.img.intag{width:22px;height:22px;margin:-2px 0}
+.badge.imgbadge{background:none!important;box-shadow:none}
+.badge.imgbadge img{width:120%;height:120%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.navbar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+.navbar.three{grid-template-columns:repeat(3,1fr)}
+.nav-ic{width:28px;height:28px;fill:currentColor}
+.navbar button{height:56px;font-size:24px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation}
+.navbar.three button{font-size:16px;font-weight:600}
+@media (min-width:900px){.navbar button{height:48px;font-size:20px}}
+.install{background:var(--accent);color:#fff;font-weight:700;padding:6px 12px;font-size:14px;border-radius:8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.pc{transition:none!important}}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(24px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<header>
+  <h1>♞&#xFE0E; Chess Coach</h1>
+  <button id="install" class="install" hidden>⬇ Install</button>
+  <div class="tabs"><button id="tab-play" class="on">Play</button><button id="tab-review">Review</button></div>
+</header>
+<div id="err" hidden></div>
+<div id="status" hidden></div>
+
+<main>
+  <!-- PLAY -->
+  <section id="view-play">
+    <div class="layout">
+      <div class="boardcol">
+        <div class="board" id="pboard"></div>
+        <div class="navbar three">
+          <button id="pundo">↶ Undo</button>
+          <button id="phint">💡 Hint</button>
+          <button id="pfull">📋 Full review</button>
+        </div>
+      </div>
+      <div class="side">
+        <div id="pcoach" class="side"></div>
+        <div class="card pmoves" id="pmoves"></div>
+        <div class="card">
+          <div class="row">
+            <label>Play as <select id="pcolor"><option value="w">White</option><option value="b">Black</option></select></label>
+            <label>Strength <select id="pdepth">
+              <option value="6">Easy (depth 6)</option><option value="8">Medium (depth 8)</option>
+              <option value="10">Strong (depth 10)</option><option value="12" selected>Very strong (12)</option><option value="14">Expert (14)</option><option value="16">Max (16, slow on phones)</option>
+            </select></label>
+            <label>Your rating <input type="number" id="pelo" value="1200" min="100" max="3200" inputmode="numeric" style="width:90px"></label>
+            <button id="pnew" class="primary">New game</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="view-review" hidden>
+    <div id="rinput" class="card">
+      <p style="margin-top:0">Paste a <b>Chess.com game link</b>, a <b>PGN</b>, or just the moves (like <code>e4 e5 Nf3</code>).</p>
+      <textarea id="rpgn" placeholder="https://www.chess.com/game/live/123456789&#10;&#10;or&#10;&#10;1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#"></textarea>
+      <div id="ruserrow" hidden style="margin-top:8px"><label>Chess.com username of one of the players</label><input type="text" id="ruser" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+      <div class="row" style="margin-top:10px">
+        <label>Ratings (optional) <input type="number" id="rwelo" placeholder="White" inputmode="numeric" style="width:80px"> <input type="number" id="rbelo" placeholder="Black" inputmode="numeric" style="width:80px"></label>
+        <label>Depth <select id="rdepth"><option value="8">Fast (8)</option><option value="10">Quick (10)</option><option value="12" selected>Normal (12)</option><option value="14">Deep (14)</option><option value="16">Deepest (16, slow on phones)</option></select></label>
+        <button id="ranalyse" class="primary">Analyse</button>
+      </div>
+    </div>
+    <div id="rprogress" class="card" hidden>
+      <div id="rptext">Analysing…</div>
+      <div class="progress"><div id="rbar"></div></div>
+      <div class="muted" style="font-size:13px">Phones are slower than PCs — a long game can take a couple of minutes. Keep this page open.</div>
+    </div>
+    <div id="rview" hidden>
+      <div class="layout">
+        <div class="boardcol">
+          <div class="boardwrap">
+            <div class="evalbar"><div class="w" id="revalw"></div><div class="num" id="revalnum"></div></div>
+            <div class="board" id="rboard"></div>
+          </div>
+          <div class="navbar">
+            <button id="rfirst" aria-label="Start"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.5v14H5zM19 5v14L8.5 12z"/></svg></button><button id="rprev" aria-label="Back"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg></button><button id="rnext" aria-label="Forward"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></button><button id="rlast" aria-label="End"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 5H19v14h-2.5zM5 5v14l10.5-7z"/></svg></button><button id="rflip" aria-label="Flip board"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l4 4.5H8.2V16H5.8V7.5H3zM17 21l-4-4.5h2.8V8h2.4v8.5H21z"/></svg></button>
+          </div>
+        </div>
+        <div class="side">
+          <div class="muted" id="rtitle"></div>
+          <div class="card coach" id="rcoach"></div>
+          <div class="card"><div class="moves" id="rmoves"></div></div>
+          <div class="card summary" id="rsummary"></div>
+          <div class="row"><button id="rnewreview">Review another game</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
+<footer>Chess Coach v13 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js"></script>
+<script>
+// Installable app (PWA): offline cache + an Install button when the browser offers it
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+let installEvt = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; document.getElementById("install").hidden = false; });
+document.getElementById("install").onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; document.getElementById("install").hidden = true; };
+addEventListener("appinstalled", () => { document.getElementById("install").hidden = true; });
+</script>
+</body>
+</html>
