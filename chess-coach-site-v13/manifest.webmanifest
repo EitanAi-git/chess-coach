@@ -1,0 +1,29 @@
+{
+ "name": "Chess Coach",
+ "short_name": "Chess Coach",
+ "description": "Private chess game review and practice",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#1f1e1b",
+ "theme_color": "#1f1e1b",
+ "icons": [
+  {
+   "src": "app-icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "app-icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "app-icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
