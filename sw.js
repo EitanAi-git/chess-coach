@@ -1,10 +1,10 @@
 // Chess Coach service worker: makes the app installable and usable offline.
 // Engine, pieces and icons are cached for good (they're big and rarely change);
 // the page and app code are fetched fresh when online so updates show up.
-const CACHE = "chess-coach-v30";          // page + app code: replaced on every update
+const CACHE = "chess-coach-v33";          // page + app code: replaced on every update
 const STATIC_CACHE = "chess-coach-static-1"; // engine, pieces, icons: kept across updates (no 33 MB re-download)
 const STATIC = [
-  "engine/explanation-engine.js", "engine/explanation-engine.wasm", "engine/coach.bzp",
+  "engine/explanation-engine.js", "engine/explanation-engine.wasm", "engine/coach.bzp", "engine/stockfish-19-lite.js", "engine/stockfish-19-lite.wasm",
   ...["w", "b"].flatMap((c) => ["k", "q", "r", "b", "n", "p"].map((t) => `pieces/${c}${t}.webp`)),
   ...["brilliant", "great", "best", "excellent", "good", "book", "inaccuracy", "mistake", "miss", "blunder", "forced"].map((k) => `icons/${k}.svg`),
   ...["winner", "mate", "checkmate_white", "checkmate_black", "resign_white", "resign_black", "timeout_white", "timeout_black", "draw_white", "draw_black"].map((k) => `icons/result/${k}.webp`),
