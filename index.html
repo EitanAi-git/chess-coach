@@ -98,6 +98,19 @@ button,select{background:var(--panel2);color:var(--text);border:0;border-radius:
 button{cursor:pointer}button:active{filter:brightness(1.2)}
 button.primary{background:var(--accent);color:#fff;font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ccbox{margin-top:10px;padding:10px 12px;background:#262522;border-radius:10px}
+.cchead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#ccfields{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.ccgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:520px){.ccgrid{grid-template-columns:1fr}}
+.ccbox input[type=email],.ccbox input[type=password],.ccbox input[type=text]{width:100%;background:#151412;color:var(--text);border:1px solid #3c3a36;border-radius:8px;padding:10px;font-size:15px}
+.ccbox label.small{display:flex;flex-direction:column;gap:4px}
+#cccookie{min-height:70px}
+.linkbtn{background:none;padding:0;color:#8ab4f8;font-size:14px;align-self:flex-start;text-decoration:underline}
+.small{font-size:13px}
+.cchelp{font-size:14px}.cchelp summary{cursor:pointer;color:#8ab4f8}.cchelp ol{padding-left:20px;margin:8px 0}.cchelp li{margin:4px 0}
+.srow .glyph{display:flex;justify-content:center}
+.opening{font-size:14px;color:var(--muted);margin:6px 0 0}
 .row.center{justify-content:center}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .card{background:var(--panel);border-radius:10px;padding:12px 14px}
@@ -235,6 +248,28 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
     <div id="rinput" class="card">
       <p style="margin-top:0">Paste a <b>Chess.com game link</b>, a <b>PGN</b>, or just the moves (like <code>e4 e5 Nf3</code>).</p>
       <textarea id="rpgn" placeholder="https://www.chess.com/game/live/123456789&#10;&#10;or&#10;&#10;1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#"></textarea>
+      <div class="ccbox">
+        <div class="cchead"><label class="switch" title="Use Chess.com's own Game Review"><input type="checkbox" id="ccon"><span></span></label><b>Use Chess.com's Game Review</b><span class="muted">(review bot)</span></div>
+        <div id="ccfields" hidden>
+          <div class="ccgrid" id="cclogin">
+            <input type="email" id="ccemail" placeholder="Chess.com email" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <input type="password" id="ccpass" placeholder="Chess.com password" autocomplete="off">
+          </div>
+          <textarea id="cccookie" hidden placeholder="Paste your chess.com cookie here" autocomplete="off" spellcheck="false"></textarea>
+          <button type="button" class="linkbtn" id="cccookiebtn">Use a cookie instead</button>
+          <p class="muted small">Never saved: you type it each time, and the boxes are emptied after every review. It goes to your review bot only.</p>
+          <label class="small">Review bot address <input type="text" id="ccurl" placeholder="https://review-bot.your-name.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <details class="cchelp"><summary>Set up the review bot (one time, free)</summary>
+            <ol>
+              <li>Make a free account at <b>dash.cloudflare.com</b>.</li>
+              <li>Go to <b>Workers &amp; Pages</b> → <b>Create</b> → <b>Create Worker</b>, name it <code>review-bot</code>, and press <b>Deploy</b>.</li>
+              <li>Press <b>Edit code</b>, delete everything, and paste all of <code>review-bot/worker.js</code> from the zip. Press <b>Deploy</b>.</li>
+              <li>Copy its address (like <code>https://review-bot.your-name.workers.dev</code>) into the box above. The site remembers the address (not your login).</li>
+            </ol>
+            <p>The bot signs in to chess.com for you each time, runs the review there, and forgets everything afterwards. If chess.com asks for a code or a “human check”, use <b>a cookie</b> instead (from chess.com: F12 → Network → any request → Request Headers → <code>cookie</code>).</p>
+          </details>
+        </div>
+      </div>
       <div id="ruserrow" hidden style="margin-top:8px"><label>Chess.com username of one of the players</label><input type="text" id="ruser" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
       <div class="row" style="margin-top:10px">
         <label>Ratings (optional) <input type="number" id="rwelo" placeholder="White" inputmode="numeric" style="width:80px"> <input type="number" id="rbelo" placeholder="Black" inputmode="numeric" style="width:80px"></label>
@@ -283,8 +318,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v40 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=40"></script>
+<footer>Chess Coach v41 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=41"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
