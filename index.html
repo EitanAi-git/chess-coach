@@ -258,13 +258,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
           <textarea id="cccookie" hidden placeholder="Paste your chess.com cookie here" autocomplete="off" spellcheck="false"></textarea>
           <button type="button" class="linkbtn" id="cccookiebtn">Use a cookie instead</button>
           <p class="muted small">Never saved: you type it each time, and the boxes are emptied after every review. It goes to your review bot only.</p>
-          <label class="small">Review bot address <input type="text" id="ccurl" placeholder="https://review-bot.your-name.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <label class="small">Review bot address <input type="text" id="ccurl" placeholder="https://review-bot.eitaneitanm1.workers.dev" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
           <details class="cchelp"><summary>Set up the review bot (one time, free)</summary>
             <ol>
               <li>Make a free account at <b>dash.cloudflare.com</b>.</li>
               <li>Go to <b>Workers &amp; Pages</b> → <b>Create</b> → <b>Create Worker</b>, name it <code>review-bot</code>, and press <b>Deploy</b>.</li>
               <li>Press <b>Edit code</b>, delete everything, and paste all of <code>review-bot/worker.js</code> from the zip. Press <b>Deploy</b>.</li>
-              <li>Copy its address (like <code>https://review-bot.your-name.workers.dev</code>) into the box above. The site remembers the address (not your login).</li>
+              <li>Its address is already filled in: <code>https://review-bot.eitaneitanm1.workers.dev</code>. Only change it if you make a bot with a different name.</li>
             </ol>
             <p>The bot signs in to chess.com for you each time, runs the review there, and forgets everything afterwards. If chess.com asks for a code or a “human check”, use <b>a cookie</b> instead (from chess.com: F12 → Network → any request → Request Headers → <code>cookie</code>).</p>
           </details>
@@ -318,8 +318,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v41 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=41"></script>
+<footer>Chess Coach v42 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=42"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
