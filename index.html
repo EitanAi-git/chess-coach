@@ -36,7 +36,7 @@ header h1{font-size:17px;margin:0;margin-right:auto}
 .tabs button{background:none;padding:6px 14px;border-radius:6px;color:var(--muted);font-weight:600}
 .tabs button.on{background:var(--panel2);color:var(--text)}
 #status{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));background:#000c;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:20;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-#err{background:#5a1f1a;color:#ffd9d3;padding:10px 14px;margin:10px 14px 0;border-radius:8px}
+#err{white-space:pre-line;background:#5a1f1a;color:#ffd9d3;padding:10px 14px;margin:10px 14px 0;border-radius:8px}
 main{max-width:1180px;margin:0 auto;padding:12px}
 .layout{display:grid;gap:14px}
 @media (min-width:900px){.layout{grid-template-columns:minmax(0,600px) minmax(320px,1fr);align-items:start}}
@@ -318,8 +318,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v42 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=42"></script>
+<footer>Chess Coach v44 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=44"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
