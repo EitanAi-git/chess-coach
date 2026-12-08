@@ -66,13 +66,15 @@ async function login(www, email, password) {
   for (let hop = 0; hop < 5 && res.status >= 300 && res.status < 400; hop++) {
     const loc = res.headers.get("Location") || "";
     const url = new URL(loc, www).toString();
-    if (/\/login(\b|\?|$)/.test(new URL(url).pathname)) throw new BotError("Chess.com didn't accept the email or password (or it asked for a code / human check).", "bad-login");
+    if (/\/login(\b|\?|$)/.test(new URL(url).pathname)) throw new BotError("Incorrect email or password.", "bad-login");
     res = await fetch(url, { headers: { ...base, Cookie: cookieHeader(jar), Accept: "text/html" }, redirect: "manual" });
     keepCookies(jar, res);
     note(`then ${new URL(url).pathname}: HTTP ${res.status}, cookies: ${[...jar.keys()].join(",")}`);
   }
-  if (res.status === 200 && /name="_password"/.test(await res.text().catch(() => ""))) throw new BotError("Chess.com didn't accept the email or password (or it asked for a code / human check).", "bad-login");
-  if (!jar.size) throw new BotError("Chess.com didn't give a session after signing in.", "no-session");
+  const last = res.status === 200 ? await res.text().catch(() => "") : "";
+  if (/captcha|turnstile|cf-challenge|verify you are human/i.test(last)) throw new BotError("Chess.com asked for a “human check”. Use “paste cookie” on the site instead.", "challenge");
+  if (/two-factor|2fa|verification code|enter the code/i.test(last)) throw new BotError("Chess.com asked for a verification code. Use “paste cookie” on the site instead.", "code");
+  if (!jar.has("CHESSCOM_REMEMBERME") && !jar.has("ACCESS_TOKEN")) throw new BotError("Incorrect email or password.", "bad-login");
   return cookieHeader(jar);
 }
 
@@ -86,8 +88,17 @@ async function review(url, cookie, message, timeoutMs) {
     if (res.status === 401 || res.status === 403) throw new BotError("Chess.com refused the review: the session isn't signed in (or has expired).", "unauthorized");
     throw new BotError(`Chess.com didn't open the review connection (HTTP ${res.status}). ${body.slice(0, 120)}`, "no-ws");
   }
+  try { ws.binaryType = "arraybuffer"; } catch (e) {}   // new workers hand binary messages over as Blobs unless told otherwise
   ws.accept();
   const frames = [];
+  let chain = Promise.resolve();                         // keep messages in order while Blobs are being read
+  const toBytes = async (d) => {
+    if (typeof d === "string") return new TextEncoder().encode(d);
+    if (d instanceof ArrayBuffer) return new Uint8Array(d);
+    if (ArrayBuffer.isView(d)) return new Uint8Array(d.buffer, d.byteOffset, d.byteLength);
+    if (d && typeof d.arrayBuffer === "function") return new Uint8Array(await d.arrayBuffer());
+    return new Uint8Array(0);
+  };
   return await new Promise((resolve, reject) => {
     let done = false;
     const finish = (err) => {
@@ -96,18 +107,56 @@ async function review(url, cookie, message, timeoutMs) {
       if (err && !frames.length) reject(err); else resolve(frames);
     };
     const timer = setTimeout(() => finish(new BotError("Chess.com took too long to answer.", "timeout")), timeoutMs);
-    ws.addEventListener("message", (ev) => {
-      let bytes;
-      if (typeof ev.data === "string") bytes = new TextEncoder().encode(ev.data);
-      else bytes = new Uint8Array(ev.data);
+    ws.addEventListener("message", (ev) => { chain = chain.then(async () => {
+      if (done) return;
+      const bytes = await toBytes(ev.data);
       frames.push(bytes);
       note(`frame ${frames.length}: ${bytes.length} bytes${bytes.length <= 400 ? " [" + hex(bytes) + "]" : ""}${typeof ev.data === "string" ? " text: " + ev.data.slice(0, 200) : ""}`);
       if (bytes[0] === 0x12 && bytes.length > 64) finish();   // the full review has arrived
-    });
-    ws.addEventListener("close", (ev) => (note(`closed: code ${ev.code}${ev.reason ? " " + ev.reason : ""}`), finish(new BotError("Chess.com closed the connection without a review.", "closed"))));
-    ws.addEventListener("error", () => finish(new BotError("The review connection failed.", "ws-error")));
+    }).catch((e) => note("could not read a message: " + e.message)); });
+    ws.addEventListener("close", (ev) => { note(`closed: code ${ev.code}${ev.reason ? " " + ev.reason : ""}`); chain.then(() => finish(new BotError("Chess.com closed the connection without a review.", "closed"))); });
+    ws.addEventListener("error", () => chain.then(() => finish(new BotError("The review connection failed.", "ws-error"))));
     ws.send(message); note(`sent the game: ${message.length} bytes`);
   });
+}
+
+// ---------- get a game from a chess.com link (follows short links like chess.com/a/xxxx) ----------
+const TYPES = /(live|daily|computer)/;
+function gameFromUrl(u) {
+  const m = /\/(?:analysis\/)?(?:game\/(live|daily|computer)|(live|daily|computer)\/game)\/(\d{5,})/i.exec(u) || /\/game\/(\d{5,})/i.exec(u);
+  if (!m) return null;
+  return m.length > 2 ? { type: (m[1] || m[2]).toLowerCase(), id: m[3] } : { type: "live", id: m[1] };
+}
+async function getGame(www, link, cookie) {
+  const base = { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" };
+  let url = link;
+  const u0 = new URL(url);
+  if (www !== WWW_DEFAULT && /(^|\.)chess\.com$/i.test(u0.hostname)) url = www + u0.pathname + u0.search;   // test setup only
+  if (!/(^|\.)chess\.com$/i.test(u0.hostname) && !(www !== WWW_DEFAULT && url.startsWith(www))) throw new BotError("That isn't a chess.com link.", "bad-link");
+  // follow short links / redirects to the real page
+  let html = "";
+  for (let hop = 0; hop < 6; hop++) {
+    const r = await fetch(url, { headers: { ...base, Accept: "text/html", ...(cookie ? { Cookie: cookie } : {}) }, redirect: "manual" });
+    note(`link: ${new URL(url).pathname} -> HTTP ${r.status}`);
+    if (r.status >= 300 && r.status < 400 && r.headers.get("Location")) { url = new URL(r.headers.get("Location"), url).toString(); continue; }
+    if (r.ok) html = await r.text().catch(() => "");
+    break;
+  }
+  note("game page: " + new URL(url).pathname + (new URL(url).search ? "?…" : ""));
+  let g = gameFromUrl(url);
+  if (!g && html) { const m = /\/(?:game\/)?(live|daily|computer)\/(?:game\/)?(\d{5,})/i.exec(html); if (m) g = { type: m[1].toLowerCase(), id: m[2] }; }
+  const tries = g ? [g.type, ...["live", "daily", "computer"].filter((t) => t !== g.type)] : [];
+  for (const t of tries) {
+    const r = await fetch(`${www}/callback/${t}/game/${g.id}`, { headers: { ...base, Accept: "application/json", ...(cookie ? { Cookie: cookie } : {}) } });
+    note(`game data (${t} ${g.id}): HTTP ${r.status}`);
+    if (!r.ok) continue;
+    const j = await r.json().catch(() => null);
+    if (j && j.game && (j.game.moveList || j.game.pgn)) return { url, type: t, id: g.id, game: { moveList: j.game.moveList || "", pgnHeaders: j.game.pgnHeaders || {}, pgn: j.game.pgn || null } };
+  }
+  // last try: a PGN written into the page itself
+  const pm = /"pgn"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(html);
+  if (pm) { try { return { url, game: { pgn: JSON.parse('"' + pm[1] + '"') } }; } catch (e) {} }
+  throw new BotError("Couldn't get that game from chess.com. Copy the game's PGN instead (Share → PGN).", "no-game");
 }
 
 const b64 = {
@@ -118,14 +167,18 @@ const b64 = {
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    if (request.method === "GET") return json({ ok: true, bot: "chess-coach-review-bot", version: 2 });
+    if (request.method === "GET") return json({ ok: true, bot: "chess-coach-review-bot", version: 4 });
     if (request.method !== "POST") return json({ ok: false, error: "Use POST." }, 405);
     const www = (env && env.CHESSCOM_WWW) || WWW_DEFAULT;
     const reviewUrl = (env && env.REVIEW_URL) || REVIEW_DEFAULT;
     trace = [];
     let body;
     try { body = await request.json(); } catch (e) { return json({ ok: false, error: "Bad request." }, 400); }
-    const { email, password, cookie, message } = body || {};
+    const { email, password, cookie, message, gameLink } = body || {};
+    if (gameLink) {
+      try { return json({ ok: true, ...(await getGame(www, String(gameLink), (cookie || "").trim())), trace }); }
+      catch (e) { return json({ ok: false, error: e.message || String(e), code: e.code || "error", trace }, e instanceof BotError ? 200 : 500); }
+    }
     if (!message) return json({ ok: false, error: "No game was sent." }, 400);
     try {
       let session = (cookie || "").trim();
