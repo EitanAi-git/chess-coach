@@ -71,10 +71,14 @@ async function login(www, email, password) {
     keepCookies(jar, res);
     note(`then ${new URL(url).pathname}: HTTP ${res.status}, cookies: ${[...jar.keys()].join(",")}`);
   }
+  if (jar.has("CHESSCOM_REMEMBERME") || jar.has("ACCESS_TOKEN")) return cookieHeader(jar);   // signed in
+  // not signed in: work out why from where we ended up
   const last = res.status === 200 ? await res.text().catch(() => "") : "";
-  if (/captcha|turnstile|cf-challenge|verify you are human/i.test(last)) throw new BotError("Chess.com asked for a “human check”. Use “paste cookie” on the site instead.", "challenge");
-  if (/two-factor|2fa|verification code|enter the code/i.test(last)) throw new BotError("Chess.com asked for a verification code. Use “paste cookie” on the site instead.", "code");
-  if (!jar.has("CHESSCOM_REMEMBERME") && !jar.has("ACCESS_TOKEN")) throw new BotError("Incorrect email or password.", "bad-login");
+  const where = res.url ? new URL(res.url).pathname : "";
+  note(`not signed in; ended on ${where || "?"} (HTTP ${res.status})`);
+  if (res.status === 403 || res.headers.get("cf-mitigated") || /<title>[^<]*(just a moment|attention required)/i.test(last)) throw new BotError("Chess.com asked for a “human check” before signing in. Use “paste cookie” on the site instead.", "challenge");
+  if (/two-factor|verification code|enter the code we sent/i.test(last)) throw new BotError("Chess.com asked for a verification code. Use “paste cookie” on the site instead.", "code");
+  throw new BotError("Incorrect email or password.", "bad-login");
   return cookieHeader(jar);
 }
 
@@ -142,9 +146,18 @@ async function getGame(www, link, cookie) {
     if (r.ok) html = await r.text().catch(() => "");
     break;
   }
-  note("game page: " + new URL(url).pathname + (new URL(url).search ? "?…" : ""));
+  const title = (/<title>([^<]{0,80})/i.exec(html) || [])[1] || "";
+  note("game page: " + new URL(url).pathname + (new URL(url).search ? "?…" : "") + (html ? ` (${html.length} chars${title ? ', title "' + title.trim() + '"' : ""})` : ""));
   let g = gameFromUrl(url);
-  if (!g && html) { const m = /\/(?:game\/)?(live|daily|computer)\/(?:game\/)?(\d{5,})/i.exec(html); if (m) g = { type: m[1].toLowerCase(), id: m[2] }; }
+  if (!g && html) {
+    // the real game link written into the page (canonical / og:url / data) or a game id
+    const canon = (/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i.exec(html) || /<meta[^>]+property="og:url"[^>]+content="([^"]+)"/i.exec(html) || [])[1];
+    if (canon) { note("page points to " + new URL(canon, url).pathname); g = gameFromUrl(canon); }
+    if (!g) { const m = /\/(?:game\/)?(live|daily|computer)\/(?:game\/)?(\d{5,})/i.exec(html); if (m) g = { type: m[1].toLowerCase(), id: m[2] }; }
+    if (!g) { const m = /["']?(?:gameId|game_id)["']?\s*[:=]\s*["']?(\d{5,})/i.exec(html); if (m) g = { type: "live", id: m[1] }; }
+    if (!g) { const m = /(?:location(?:\.href)?\s*=|url=)\s*["']?([^"'\s>]+)/i.exec(html); if (m) { note("page redirects to " + m[1].slice(0, 80)); g = gameFromUrl(m[1]); } }
+  }
+  note(g ? `game: ${g.type} ${g.id}` : "no game number found on the page");
   const tries = g ? [g.type, ...["live", "daily", "computer"].filter((t) => t !== g.type)] : [];
   for (const t of tries) {
     const r = await fetch(`${www}/callback/${t}/game/${g.id}`, { headers: { ...base, Accept: "application/json", ...(cookie ? { Cookie: cookie } : {}) } });
@@ -167,7 +180,7 @@ const b64 = {
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    if (request.method === "GET") return json({ ok: true, bot: "chess-coach-review-bot", version: 4 });
+    if (request.method === "GET") return json({ ok: true, bot: "chess-coach-review-bot", version: 5 });
     if (request.method !== "POST") return json({ ok: false, error: "Use POST." }, 405);
     const www = (env && env.CHESSCOM_WWW) || WWW_DEFAULT;
     const reviewUrl = (env && env.REVIEW_URL) || REVIEW_DEFAULT;
