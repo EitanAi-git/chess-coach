@@ -34,6 +34,15 @@ header{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:ma
 header h1{font-size:17px;margin:0;margin-right:auto}
 .tabs{display:flex;gap:4px;background:var(--panel);border-radius:8px;padding:3px}
 .tabs button{background:none;padding:6px 14px;border-radius:6px;color:var(--muted);font-weight:600}
+.brillbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;font-weight:700;font-size:16px;border-radius:10px}
+.brillbtn.run{opacity:.75}
+.brillout .bhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brillout .bmv{font-weight:800;color:#1baca6;font-size:17px}
+.brillout .say{margin-top:6px}
+.brillout .row{margin-top:8px}
+.brillout .balso{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.brillout .chip{padding:3px 10px;font-size:14px;border-radius:14px;color:#1baca6;font-weight:700}
+#atext{min-height:70px}
 .tabs button.on{background:var(--panel2);color:var(--text)}
 #status{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));background:#000c;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;z-index:20;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #err{white-space:pre-line;background:#5a1f1a;color:#ffd9d3;padding:10px 14px;margin:10px 14px 0;border-radius:8px}
@@ -218,7 +227,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 <header>
   <h1>♞&#xFE0E; Chess Coach</h1>
   <button id="install" class="install" hidden>⬇ Install</button>
-  <div class="tabs"><button id="tab-play" class="on">Play</button><button id="tab-review">Review</button></div>
+  <div class="tabs"><button id="tab-play" class="on">Play</button><button id="tab-review">Review</button><button id="tab-analysis">Analysis</button></div>
 </header>
 <div id="err" hidden></div>
 <div id="status" hidden></div>
@@ -304,6 +313,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
           <div class="navbar">
             <button id="rfirst" aria-label="Start"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.5v14H5zM19 5v14L8.5 12z"/></svg></button><button id="rprev" aria-label="Back"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg></button><button id="rnext" aria-label="Forward"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></button><button id="rlast" aria-label="End"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 5H19v14h-2.5zM5 5v14l10.5-7z"/></svg></button><button id="rflip" aria-label="Flip board"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l4 4.5H8.2V16H5.8V7.5H3zM17 21l-4-4.5h2.8V8h2.4v8.5H21z"/></svg></button>
           </div>
+          <button id="rbrill" class="brillbtn"><img src="icons/brilliant.svg" alt="" width="22" height="22"><span>Show brilliant</span></button>
+          <div class="card coach brillout" id="brillout" hidden></div>
         </div>
         <div class="side">
           <div class="muted" id="rtitle"></div>
@@ -322,7 +333,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
           <div class="card coach" id="rcoach"></div>
           <div class="card"><div class="moves" id="rmoves"></div></div>
           <div class="card summary" id="rsummary"></div>
-          <div class="row"><button id="rnewreview">Review another game</button></div>
+          <div class="row" id="rnewrow"><button id="rnewreview">Review another game</button></div>
+          <div id="atools" hidden>
+            <div class="row"><button id="areset">Reset board</button><button id="aloadbtn">Load position</button></div>
+            <div id="aload" class="card" hidden>
+              <label class="small">Paste a FEN, a PGN, or moves like <code>e4 e5 Nf3</code></label>
+              <textarea id="atext" spellcheck="false" autocapitalize="off" placeholder="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"></textarea>
+              <div class="row"><button id="ago" class="primary">Load</button><button id="acancel">Cancel</button></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -330,8 +349,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v50 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=50"></script>
+<footer>Chess Coach v51 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=51"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
