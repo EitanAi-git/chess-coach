@@ -177,6 +177,7 @@ input[type=number]{background:#151412;color:var(--text);border:1px solid #3c3a36
 .srow>span:nth-child(n+2){text-align:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
 .srow>span:first-child{font-weight:700}
 .srow.names{border:0;padding-bottom:0}.srow.names>span{font-size:11px!important;font-weight:600!important;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.srow .tap{cursor:pointer;border-radius:6px;-webkit-tap-highlight-color:transparent}.srow .tap:hover{background:#3c3a36}.srow .tap:focus-visible{outline:2px solid #81b64c}
 .srow.cat{border:0;padding:5px 0}.srow.cat>span:nth-child(2),.srow.cat>span:nth-child(4){font-size:22px}
 .srow.big .box{border-radius:6px;padding:6px 0;font-size:20px}
 .box.w{background:#f0f0f0;color:#222}.box.b{background:#45423d;color:#fff}
@@ -329,8 +330,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v49 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=49"></script>
+<footer>Chess Coach v50 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=50"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
