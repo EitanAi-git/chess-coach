@@ -1,7 +1,7 @@
 // Chess Coach service worker: makes the app installable and usable offline.
 // Engine, pieces and icons are cached for good (they're big and rarely change);
 // the page and app code are fetched fresh when online so updates show up.
-const CACHE = "chess-coach-v52";          // page + app code: replaced on every update
+const CACHE = "chess-coach-v53";          // page + app code: replaced on every update
 const STATIC_CACHE = "chess-coach-static-1"; // engine, pieces, icons: kept across updates (no 33 MB re-download)
 const STATIC = [
   "engine/explanation-engine.js", "engine/explanation-engine.wasm", "engine/coach.bzp", "engine/stockfish-19-lite.js", "engine/stockfish-19-lite.wasm",
@@ -10,7 +10,7 @@ const STATIC = [
   ...["winner", "mate", "checkmate_white", "checkmate_black", "resign_white", "resign_black", "timeout_white", "timeout_black", "draw_white", "draw_black"].map((k) => `icons/result/${k}.webp`),
   "app-icons/icon-192.png", "app-icons/icon-512.png", "manifest.webmanifest",
 ];
-const SHELL = ["./", "index.html", "app.js?v=52"];
+const SHELL = ["./", "index.html", "app.js?v=53"];
 
 self.addEventListener("install", (e) => {
   const req = (u) => new Request(u, { credentials: "same-origin" });
