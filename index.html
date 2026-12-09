@@ -42,6 +42,15 @@ main{max-width:1180px;margin:0 auto;padding:12px}
 @media (min-width:900px){.layout{grid-template-columns:minmax(0,600px) minmax(320px,1fr);align-items:start}}
 .boardcol{display:flex;flex-direction:column;gap:8px}
 .boardwrap{display:flex;gap:6px}
+.plbar{display:flex;align-items:center;gap:8px;min-height:34px;padding-left:28px;font-size:14px}
+.plbar .pav{width:26px;height:26px;border-radius:4px;flex:none}
+.plbar .aw{background:#f0f0f0}.plbar .ab{background:#262421;box-shadow:inset 0 0 0 1px #555}
+.plbar .pname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.plbar .pelo{color:#9e9b98;white-space:nowrap}
+.plbar .clock{margin-left:auto;min-width:92px;padding:4px 10px;border-radius:4px;text-align:right;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.25;opacity:.55}
+.plbar .clock.cw{background:#fff;color:#312e2b}.plbar .clock.cb{background:#262421;color:#fff}
+.plbar .clock.on{opacity:1}
+.plbar .clock.low.on{background:#e02828;color:#fff}
 .board{flex:1;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:4px;overflow:visible;user-select:none;touch-action:none;width:100%;max-width:min(600px,calc(100vh - 170px))}
 @media (max-width:899px){.board{max-width:none}}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;container-type:size}
@@ -285,10 +294,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
     <div id="rview" hidden>
       <div class="layout">
         <div class="boardcol">
+          <div class="plbar" id="rtopbar"></div>
           <div class="boardwrap">
             <div class="evalbar"><div class="w" id="revalw"></div><div class="num" id="revalnum"></div></div>
             <div class="board" id="rboard"></div>
           </div>
+          <div class="plbar" id="rbotbar"></div>
           <div class="navbar">
             <button id="rfirst" aria-label="Start"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.5v14H5zM19 5v14L8.5 12z"/></svg></button><button id="rprev" aria-label="Back"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg></button><button id="rnext" aria-label="Forward"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></button><button id="rlast" aria-label="End"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 5H19v14h-2.5zM5 5v14l10.5-7z"/></svg></button><button id="rflip" aria-label="Flip board"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l4 4.5H8.2V16H5.8V7.5H3zM17 21l-4-4.5h2.8V8h2.4v8.5H21z"/></svg></button>
           </div>
@@ -318,8 +329,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v48 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=48"></script>
+<footer>Chess Coach v49 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=49"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

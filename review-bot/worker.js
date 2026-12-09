@@ -164,7 +164,7 @@ async function getGame(www, link, cookie) {
     note(`game data (${t} ${g.id}): HTTP ${r.status}`);
     if (!r.ok) continue;
     const j = await r.json().catch(() => null);
-    if (j && j.game && (j.game.moveList || j.game.pgn)) return { url, type: t, id: g.id, game: { moveList: j.game.moveList || "", pgnHeaders: j.game.pgnHeaders || {}, pgn: j.game.pgn || null } };
+    if (j && j.game && (j.game.moveList || j.game.pgn)) return { url, type: t, id: g.id, game: { moveList: j.game.moveList || "", pgnHeaders: j.game.pgnHeaders || {}, pgn: j.game.pgn || null, moveTimestamps: j.game.moveTimestamps || "", baseTime1: j.game.baseTime1, timeIncrement1: j.game.timeIncrement1 } };
   }
   // last try: a PGN written into the page itself
   const pm = /"pgn"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(html);
@@ -180,7 +180,7 @@ const b64 = {
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    if (request.method === "GET") return json({ ok: true, bot: "chess-coach-review-bot", version: 5 });
+    if (request.method === "GET") return json({ ok: true, bot: "chess-coach-review-bot", version: 6 });
     if (request.method !== "POST") return json({ ok: false, error: "Use POST." }, 405);
     const www = (env && env.CHESSCOM_WWW) || WWW_DEFAULT;
     const reviewUrl = (env && env.REVIEW_URL) || REVIEW_DEFAULT;
