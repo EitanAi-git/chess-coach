@@ -341,6 +341,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
           <div class="card summary" id="rsummary"></div>
           <div class="row" id="rnewrow"><button id="rnewreview">Review another game</button></div>
           <div id="atools" hidden>
+            <div class="row"><button id="acc" class="primary">Review with Chess.com</button></div>
             <div class="row"><button id="areset">Reset board</button><button id="aloadbtn">Load position</button></div>
             <div id="aload" class="card" hidden>
               <label class="small">Paste a FEN, a PGN, or moves like <code>e4 e5 Nf3</code></label>
@@ -355,8 +356,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v52 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=52"></script>
+<footer>Chess Coach v53 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=53"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
