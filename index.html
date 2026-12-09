@@ -39,6 +39,7 @@ header h1{font-size:17px;margin:0;margin-right:auto}
 .brillout .bhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .brillout .bmv{font-weight:800;color:#1baca6;font-size:17px}
 .brillout .say{margin-top:6px}
+.brillout{margin-top:10px;padding-top:10px;border-top:1px solid #3c3a36}
 .brillout .row{margin-top:8px}
 .brillout .balso{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .brillout .chip{padding:3px 10px;font-size:14px;border-radius:14px;color:#1baca6;font-weight:700}
@@ -313,11 +314,16 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
           <div class="navbar">
             <button id="rfirst" aria-label="Start"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.5v14H5zM19 5v14L8.5 12z"/></svg></button><button id="rprev" aria-label="Back"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L6 12z"/></svg></button><button id="rnext" aria-label="Forward"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></button><button id="rlast" aria-label="End"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 5H19v14h-2.5zM5 5v14l10.5-7z"/></svg></button><button id="rflip" aria-label="Flip board"><svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3l4 4.5H8.2V16H5.8V7.5H3zM17 21l-4-4.5h2.8V8h2.4v8.5H21z"/></svg></button>
           </div>
-          <button id="rbrill" class="brillbtn"><img src="icons/brilliant.svg" alt="" width="22" height="22"><span>Show brilliant</span></button>
-          <div class="card coach brillout" id="brillout" hidden></div>
         </div>
         <div class="side">
           <div class="muted" id="rtitle"></div>
+          <div class="card engine" id="rbrillcard">
+            <div class="enghead">
+              <label class="switch" title="Look for brilliant moves in every position"><input type="checkbox" id="bron"><span></span></label>
+              <img src="icons/brilliant.svg" alt="" width="20" height="20"><b>Brilliant finder</b><span class="muted" id="brinfo"></span>
+            </div>
+            <div class="brillout" id="brillout" hidden></div>
+          </div>
           <div class="card engine" id="rengine">
             <div class="enghead">
               <label class="switch" title="Show Stockfish's best lines"><input type="checkbox" id="sfon"><span></span></label>
@@ -349,8 +355,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(2
 </main>
 
 <div id="promo" hidden><div class="box"><button data-p="q"></button><button data-p="r"></button><button data-p="b"></button><button data-p="n"></button></div></div>
-<footer>Chess Coach v51 · Personal use only · Chess.com Explanation Engine</footer>
-<script src="app.js?v=51"></script>
+<footer>Chess Coach v52 · Personal use only · Chess.com Explanation Engine</footer>
+<script src="app.js?v=52"></script>
 <script>
 // Installable app (PWA): offline cache + an Install button when the browser offers it
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
